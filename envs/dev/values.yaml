@@ -1,3 +1,5 @@
 environment: dev
 image:
   tag: "2a382e087fe6cbe32af79ae42308d9a0077ab5eb"
+service:
+  type: LoadBalancer
