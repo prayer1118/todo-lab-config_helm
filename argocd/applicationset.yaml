@@ -1,30 +1,25 @@
-﻿apiVersion: argoproj.io/v1alpha1
+apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: todo-helm          # Config ??μ냼蹂꾨줈 ?대쫫 遺꾨━ (todo-kustomize ? 怨듭〈?섏? ?딆쓬, todo-lab9 ??config-switch 媛 ?꾪솚)
+  name: todo-helm
   namespace: argocd
 spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
   generators:
     - list:
-        # ?댁쟾 ?④퀎 ?뺣━: todo-stg Sync ?깃났 ??dev ??젣, todo-prod Sync ?깃났 ??dev 쨌 stg ??젣
-        #   李⑦듃??PostSync Job(templates/cleanup-job.yaml)???대윭?ㅽ꽣????ApplicationSet ?먯꽌 ?대떦 ??ぉ???쒓굅?쒕떎
-        #   ??ぉ??鍮좎?硫?Application ????젣?섍퀬, ?꾨옒 finalizer ?뚮Ц??Deployment 쨌 Service ???④퍡 ??젣?쒕떎
-        #   (??젣????ぉ???섏궡由щ젮硫????뚯씪???ㅼ떆 kubectl apply)
-        # auto: dev 留?true. stg 媛 ?먮룞 Sync 硫?Sync 利됱떆 Hook ??dev 瑜?吏?곕?濡?stg 쨌 prod ???섎룞
         elements:
           - env: dev
-            auto: true               # dev 留??먮룞 Sync (config ?꾪솚 吏곹썑 諛붾줈 湲곕룞)
+            auto: true
           - env: stg
-            auto: false              # stg ???섎룞 Sync (?먮룞?대㈃ Hook ??利됱떆 dev ??젣)
+            auto: false
           - env: prod
-            auto: false              # prod ???섎룞 Sync (?щ엺???뱀씤)
+            auto: false
   template:
     metadata:
-      name: "todo-helm-{{.env}}"   # todo-helm-dev 쨌 todo-helm-stg 쨌 todo-helm-prod
+      name: "todo-helm-{{.env}}"
       finalizers:
-        - resources-finalizer.argocd.argoproj.io   # Application ??젣 ??諛고룷??由ъ냼?ㅺ퉴吏 cascade ??젣
+        - resources-finalizer.argocd.argoproj.io
       labels:
         env: "{{.env}}"
         config: helm
@@ -33,18 +28,18 @@ spec:
       source:
         repoURL: https://github.com/prayer1118/todo-lab-config_helm.git
         targetRevision: main
-        path: charts/todo-app            # Helm 李⑦듃 (Argo CD 媛 helm template ?쇰줈 ?뚮뜑留?
+        path: charts/todo-app
         helm:
-          releaseName: todo-app          # 湲곕낯媛?todo-dev ?? ???怨좎젙 ???뚮뜑留?寃곌낵 ?대쫫???섍꼍怨?臾닿??섍쾶 ?좎?
+          releaseName: todo-app
           valueFiles:
-            - "../../envs/{{.env}}/values.yaml"   # 李⑦듃 湲곕낯媛??꾩뿉 ?섍꼍蹂?李⑥씠留???뼱?
+            - "../../envs/{{.env}}/values.yaml"
       destination:
         server: https://kubernetes.default.svc
         namespace: "todo-{{.env}}"
       syncPolicy:
         syncOptions:
           - CreateNamespace=true
-        retry:                       # ?ㅽ뙣 ???ъ떆???잛닔 ?쒗븳 ??珥덇낵?섎㈃ phase=Failed (?뚮┝ ?몃━嫄?
+        retry:
           limit: 2
           backoff:
             duration: 5s
@@ -58,4 +53,3 @@ spec:
           prune: true
           selfHeal: true
     {{- end }}
-

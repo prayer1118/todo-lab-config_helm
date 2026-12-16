@@ -1,13 +1,13 @@
-﻿apiVersion: argoproj.io/v1alpha1
+apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
   name: todo
   namespace: argocd
 spec:
-  description: getting-started-todo-app-fastapi-claude (dev 쨌 stg 쨌 prod)
+  description: getting-started-todo-app
   sourceRepos:
     - https://github.com/prayer1118/todo-lab-config_helm.git
-    - https://github.com/cstpeace0191/todo-lab-config_kustomize.git   # config ?꾪솚 以??댁쟾 ??μ냼 ?깆쓣 ?뺣━???뚮룄 ?덉슜?댁빞 ??
+    - https://github.com/cstpeace0191/todo-lab-config_kustomize.git
   destinations:
     - server: https://kubernetes.default.svc
       namespace: todo-*
@@ -20,13 +20,12 @@ spec:
     - group: ""
       kind: Service
     - group: ""
-      kind: ServiceAccount          # PostSync Hook(?댁쟾 ?④퀎 ???뺣━) ??
+      kind: ServiceAccount
     - group: batch
-      kind: Job                     # PostSync Hook(?댁쟾 ?④퀎 ???뺣━) ??
+      kind: Job
   syncWindows:
     - kind: allow
-      schedule: "0 1 * * 1-5"      # ?됱씪 10:00 KST(UTC 01:00)遺??
+      schedule: "0 1 * * 1-5"
       duration: 8h
-      applications: ["todo-*-prod"]   # todo-kustomize-prod 쨌 todo-helm-prod
+      applications: ["todo-*-prod"]
       manualSync: true
-
