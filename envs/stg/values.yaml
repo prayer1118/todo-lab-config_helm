@@ -5,4 +5,4 @@ cleanup:
   removeEnvs: "dev"            # stg Sync 성공(Healthy) 후 todo-dev 삭제
 
 image:
-  tag: "8c4095e3f08b7ebb0e39ab75675a0740bc0c0a42" # 승격 PR 이 커밋 SHA 로 교체 (이 한 줄만 바뀜)
+  tag: "2a382e087fe6cbe32af79ae42308d9a0077ab5eb"
