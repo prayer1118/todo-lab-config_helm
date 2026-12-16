@@ -1,50 +1,50 @@
-apiVersion: argoproj.io/v1alpha1
+﻿apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
 metadata:
-  name: todo-helm          # Config 저장소별로 이름 분리 (todo-kustomize 와 공존하지 않음, todo-lab9 의 config-switch 가 전환)
+  name: todo-helm          # Config ??μ냼蹂꾨줈 ?대쫫 遺꾨━ (todo-kustomize ? 怨듭〈?섏? ?딆쓬, todo-lab9 ??config-switch 媛 ?꾪솚)
   namespace: argocd
 spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
   generators:
     - list:
-        # 이전 단계 정리: todo-stg Sync 성공 → dev 삭제, todo-prod Sync 성공 → dev · stg 삭제
-        #   차트의 PostSync Job(templates/cleanup-job.yaml)이 클러스터의 이 ApplicationSet 에서 해당 항목을 제거한다
-        #   항목이 빠지면 Application 이 삭제되고, 아래 finalizer 때문에 Deployment · Service 도 함께 삭제된다
-        #   (삭제된 항목을 되살리려면 이 파일을 다시 kubectl apply)
-        # auto: dev 만 true. stg 가 자동 Sync 면 Sync 즉시 Hook 이 dev 를 지우므로 stg · prod 는 수동
+        # ?댁쟾 ?④퀎 ?뺣━: todo-stg Sync ?깃났 ??dev ??젣, todo-prod Sync ?깃났 ??dev 쨌 stg ??젣
+        #   李⑦듃??PostSync Job(templates/cleanup-job.yaml)???대윭?ㅽ꽣????ApplicationSet ?먯꽌 ?대떦 ??ぉ???쒓굅?쒕떎
+        #   ??ぉ??鍮좎?硫?Application ????젣?섍퀬, ?꾨옒 finalizer ?뚮Ц??Deployment 쨌 Service ???④퍡 ??젣?쒕떎
+        #   (??젣????ぉ???섏궡由щ젮硫????뚯씪???ㅼ떆 kubectl apply)
+        # auto: dev 留?true. stg 媛 ?먮룞 Sync 硫?Sync 利됱떆 Hook ??dev 瑜?吏?곕?濡?stg 쨌 prod ???섎룞
         elements:
           - env: dev
-            auto: true               # dev 만 자동 Sync (config 전환 직후 바로 기동)
+            auto: true               # dev 留??먮룞 Sync (config ?꾪솚 吏곹썑 諛붾줈 湲곕룞)
           - env: stg
-            auto: false              # stg 는 수동 Sync (자동이면 Hook 이 즉시 dev 삭제)
+            auto: false              # stg ???섎룞 Sync (?먮룞?대㈃ Hook ??利됱떆 dev ??젣)
           - env: prod
-            auto: false              # prod 는 수동 Sync (사람이 승인)
+            auto: false              # prod ???섎룞 Sync (?щ엺???뱀씤)
   template:
     metadata:
-      name: "todo-helm-{{.env}}"   # todo-helm-dev · todo-helm-stg · todo-helm-prod
+      name: "todo-helm-{{.env}}"   # todo-helm-dev 쨌 todo-helm-stg 쨌 todo-helm-prod
       finalizers:
-        - resources-finalizer.argocd.argoproj.io   # Application 삭제 시 배포된 리소스까지 cascade 삭제
+        - resources-finalizer.argocd.argoproj.io   # Application ??젣 ??諛고룷??由ъ냼?ㅺ퉴吏 cascade ??젣
       labels:
         env: "{{.env}}"
         config: helm
     spec:
       project: todo
       source:
-        repoURL: https://github.com/cstpeace0191/todo-lab-config_helm.git
+        repoURL: https://github.com/prayer1118/todo-lab-config_helm.git
         targetRevision: main
-        path: charts/todo-app            # Helm 차트 (Argo CD 가 helm template 으로 렌더링)
+        path: charts/todo-app            # Helm 李⑦듃 (Argo CD 媛 helm template ?쇰줈 ?뚮뜑留?
         helm:
-          releaseName: todo-app          # 기본값(todo-dev 등) 대신 고정 — 렌더링 결과 이름을 환경과 무관하게 유지
+          releaseName: todo-app          # 湲곕낯媛?todo-dev ?? ???怨좎젙 ???뚮뜑留?寃곌낵 ?대쫫???섍꼍怨?臾닿??섍쾶 ?좎?
           valueFiles:
-            - "../../envs/{{.env}}/values.yaml"   # 차트 기본값 위에 환경별 차이만 덮어씀
+            - "../../envs/{{.env}}/values.yaml"   # 李⑦듃 湲곕낯媛??꾩뿉 ?섍꼍蹂?李⑥씠留???뼱?
       destination:
         server: https://kubernetes.default.svc
         namespace: "todo-{{.env}}"
       syncPolicy:
         syncOptions:
           - CreateNamespace=true
-        retry:                       # 실패 시 재시도 횟수 제한 → 초과하면 phase=Failed (알림 트리거)
+        retry:                       # ?ㅽ뙣 ???ъ떆???잛닔 ?쒗븳 ??珥덇낵?섎㈃ phase=Failed (?뚮┝ ?몃━嫄?
           limit: 2
           backoff:
             duration: 5s
@@ -58,3 +58,4 @@ spec:
           prune: true
           selfHeal: true
     {{- end }}
+
