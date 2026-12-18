@@ -1,12 +1,18 @@
 fullnameOverride: todo-app
+studentId: "20222438"
 environment: ""
 
 image:
-  repository: ghcr.io/prayer1118/todo-lab
-  tag: ""
+  repository: asia-northeast3-docker.pkg.dev/cloud-computing-20222438/prayer1118-repo/todo-gemini-agent-final
   pullPolicy: IfNotPresent
 
 replicaCount: 1
+
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70
 
 cleanup:
   removeEnvs: ""
