@@ -1,0 +1,8 @@
+﻿studentId: "20222438"
+environment: "stg"
+image:
+  repository: asia-northeast3-docker.pkg.dev/cloud-computing-20222438/prayer1118-repo/todo-gemini-agent-final
+  tag: "948809a169d4c162837f0eb5e8f1713fe9453ecb@sha256:8f0f252f5b63c212b1b6f8f78c9a4830b050648b8519ef585b359abbc90d3bff"
+service:
+  type: ClusterIP
+
